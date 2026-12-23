@@ -121,7 +121,20 @@ test_that("inverse(proj_trans) print method works", {
   expect_match(str, "source_crs.*EPSG:3112.*target_crs.*EPSG:4283")
 })
 
-# we can't use proj=longlat or OGC:CRS84 with PROJ 8.2.1 and ubuntu-asan
+test_that("OGC:CRS84 is lon/lat and equivalent to the other WGS 84 forms", {
+  expect_identical(proj_trans_info(proj_trans_create("OGC:CRS84", "EPSG:3857"))$source_crs$id, "OGC:CRS84")
+
+  pt <- cbind(x = 147, y = -42)
+  expected <- cbind(x = 16363965.146611, y = -5160979.44405)
+  for (crs in c("OGC:CRS84", "EPSG:4326", "+proj=longlat +datum=WGS84")) {
+    merc <- proj_trans(pt, "EPSG:3857", crs)
+    expect_equal(merc, expected, info = crs)
+    expect_equal(proj_trans(merc, crs, "EPSG:3857"), pt, info = crs)
+    # no axis swap between the forms
+    expect_equal(proj_trans(pt, crs, "OGC:CRS84"), pt, info = crs)
+  }
+})
+
 test_that("proj_trans_create() adds crs type if needed", {
   expect_no_error(proj_trans_create("+proj=longlat +datum=WGS84 +no_defs +type=crs", "+proj=longlat +datum=WGS84 +no_defs"))
 
