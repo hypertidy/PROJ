@@ -32,8 +32,9 @@ SEXP C_proj_crs_text(SEXP crs_, SEXP format)
     char buf[512];
     snprintf(buf, sizeof(buf), "%s%s", msg ? msg : "unknown PROJ error", hint);
     proj_context_destroy(ctx);
-    UNPROTECT(1);
+    // Rf_warning() can allocate: keep out protected until it returns
     Rf_warning("proj_crs_text(): cannot create object from '%s': %s", crs_in, buf);
+    UNPROTECT(1);
     return out;
   }
 

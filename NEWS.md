@@ -62,7 +62,13 @@
 * `proj_crs_text()` segfaulted when PROJ could not create the object (for
   example an EPSG code with no usable proj.db): the NULL result was passed
   on to `proj_as_wkt()`. It now returns NA with a warning carrying PROJ's
-  error, as documented, and uses its own PROJ context.
+  error, as documented, and uses its own PROJ context. This also covers
+  `proj_crs_text("")`, which crashed in 0.7.0.
+
+* Fixed two cases where a result was left unprotected while a warning was
+  raised, in `proj_crs_text()` and `proj_factors()` (found by rchk).
+  `proj_factors()` also no longer leaks PROJ objects when that warning is
+  converted to an error.
 
 * `proj_factors()` no longer returns silent NaN when every coordinate fails:
   that is a setup problem (typically no usable proj.db), not a coordinate

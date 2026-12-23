@@ -100,23 +100,31 @@ SEXP C_proj_factors(SEXP crs_, SEXP lp_) {
     SET_VECTOR_ELT(dimnames, 1, colnames);
     Rf_setAttrib(out, R_DimNamesSymbol, dimnames);
 
-    UNPROTECT(3);
-
     // A row can legitimately fail (e.g. a pole for a cylindrical projection)
     // and that is NaN by design, but if *every* row fails the problem is the
     // setup, not the coordinates: typically no usable proj.db, which
     // proj_factors() reports per-row through errno rather than failing
     // proj_create(). Surface that once rather than returning silent NaN.
-    if (n > 0 && n_fail == n) {
+    char fail_msg[512];
+    int all_failed = n > 0 && n_fail == n;
+    if (all_failed) {
         const char* emsg = proj_context_errno_string(ctx, first_err);
         const char* hint = proj_context_get_database_path(ctx) == NULL
             ? " (no usable proj.db found by the PROJ library, see proj_data_info())" : "";
-        Rf_warning("proj_factors() failed for all %lld coordinates: %s%s",
-                   (long long) n, emsg ? emsg : "unknown PROJ error", hint);
+        // copy before destroying the context that may own the string
+        snprintf(fail_msg, sizeof(fail_msg), "%s%s", emsg ? emsg : "unknown PROJ error", hint);
     }
 
+    // destroy before warning: with options(warn = 2) Rf_warning() does not return
     proj_destroy(pj);
     proj_context_destroy(ctx);
 
+    // Rf_warning() can allocate: keep out protected until it returns
+    if (all_failed) {
+        Rf_warning("proj_factors() failed for all %lld coordinates: %s",
+                   (long long) n, fail_msg);
+    }
+
+    UNPROTECT(3);
     return out;
 }
