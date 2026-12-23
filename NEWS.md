@@ -1,4 +1,4 @@
-# PROJ dev
+# PROJ 0.8.0
 
 * The minimum PROJ library version is now 8.2.0 (was nominally 6.3.1;
   `proj_factors()` with a CRS already needed 8.2 and nothing older much tested). 
@@ -69,6 +69,9 @@
   raised, in `proj_crs_text()` and `proj_factors()` (found by rchk).
   `proj_factors()` also no longer leaks PROJ objects when that warning is
   converted to an error.
+
+* Native routines are now registered with `R_forceSymbols()`, as requested
+  by the CRAN checks.
 
 * `proj_factors()` no longer returns silent NaN when every coordinate fails:
   that is a setup problem (typically no usable proj.db), not a coordinate
