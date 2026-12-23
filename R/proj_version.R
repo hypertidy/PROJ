@@ -8,5 +8,5 @@
 #' @examples
 #' proj_version()
 proj_version <- function() {
-  .Call("C_proj_version", PACKAGE = "PROJ")
+  .Call(C_proj_version)
 }

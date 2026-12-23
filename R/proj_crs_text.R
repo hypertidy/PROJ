@@ -26,10 +26,9 @@ proj_crs_text <- function(source, format = 0L) {
   stopifnot(format %in% c(0L, 1L, 2L))
   stopifnot(is.character(source))
   stopifnot(length(source) == 1L)
-  tst <- try(.Call("C_proj_crs_text",
-        crs_ = proj_add_type_crs_if_needed(source),
-        format = as.integer(format),
-        PACKAGE = "PROJ"), silent = TRUE)
+  tst <- try(.Call(C_proj_crs_text,
+        proj_add_type_crs_if_needed(source),
+        as.integer(format)), silent = TRUE)
   if (is.null(tst) || inherits(tst, "try-error")) return(NA_character_)
  tst
 }

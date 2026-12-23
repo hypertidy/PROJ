@@ -36,13 +36,13 @@ PROJ_use_bundled_data <- function(prj) {
   ## different PROJ than the library we are linked to) succeeds silently and
   ## then every EPSG lookup fails with 'Unknown error (code 2)'. Set the
   ## path, force a lookup, back out if it fails.
-  .Call("C_proj_set_search_paths", prj, PACKAGE = "PROJ")
-  probe <- .Call("C_proj_probe_db", PACKAGE = "PROJ")
+  .Call(C_proj_set_search_paths, prj)
+  probe <- .Call(C_proj_probe_db)
   if (isTRUE(probe$ok)) {
     assign(".PROJ.data_active", TRUE, envir = .PROJ_cache)
     return(invisible(TRUE))
   }
-  .Call("C_proj_set_search_paths", character(), PACKAGE = "PROJ")
+  .Call(C_proj_set_search_paths, character())
   assign(".PROJ.data_active", FALSE, envir = .PROJ_cache)
   why <- if (nzchar(probe$message)) probe$message else "database lookup failed"
   msg <- sprintf(paste0(
@@ -61,7 +61,7 @@ PROJ_use_bundled_data <- function(prj) {
 
 PROJ_unload_proj <- function() {
   if (isTRUE(get0(".PROJ.data_active", envir = .PROJ_cache, ifnotfound = FALSE))) {
-    .Call("C_proj_set_search_paths", character(), PACKAGE = "PROJ")
+    .Call(C_proj_set_search_paths, character())
   }
   invisible(NULL)
 }
@@ -83,7 +83,7 @@ PROJ_unload_proj <- function() {
 #' @examples
 #' proj_data_info()
 proj_data_info <- function() {
-  list(db = .Call("C_proj_db_info", PACKAGE = "PROJ"),
+  list(db = .Call(C_proj_db_info),
        bundled_active = isTRUE(get0(".PROJ.data_active", envir = .PROJ_cache, ifnotfound = FALSE)),
        proj_version = proj_version(),
        message = get0(".PROJ.data_message", envir = .PROJ_cache, ifnotfound = NULL))
